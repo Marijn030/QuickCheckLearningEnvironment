@@ -35,7 +35,6 @@ for (const file of fs.readdirSync(directory).filter(f=>f.endsWith('.json')).sort
     if(title) hintTitles[name]=title;
   }
   const templates={quickcheck:`import Test.QuickCheck\nimport Reference (${fn})\n\n-- Define your helper functions and properties here.\nplaceholder :: ${types.slice(0,-1).join(' -> ')} -> Bool\nplaceholder ${args.join(' ')} = True\n\nmain :: IO ()\nmain = do\n  quickCheck placeholder\n`,fitspec:`import Test.FitSpec\nimport Reference (${fn})\n\n-- Define your helper functions here.\nproperties :: (${type}) -> [Property]\nproperties f =\n  [ property $ \\${args.map((a,i)=>`(${a} :: ${types[i]})`).join(' ')} -> True ]\n\nmain :: IO ()\nmain = mainWith args\n  { names = [${JSON.stringify([fn,...args].join(' '))}], nMutants = 100, nTests = 100, timeout = 90 }\n  (${fn} :: ${type}) properties\n`};
-  templates.fitspec='{-# LANGUAGE ScopedTypeVariables #-}\n'+templates.fitspec;
   registry.set(id,{reference,model,definition:{names,patterns,alternatives,hints,hintTitles,fn},public:{id,label:config.label||id[0].toUpperCase()+id.slice(1),title:config.description,type:config.signature,templates}});
 }
 module.exports=registry;
