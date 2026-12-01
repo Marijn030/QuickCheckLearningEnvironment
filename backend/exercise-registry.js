@@ -70,7 +70,7 @@ properties f =
 
 main :: IO ()
 main = mainWith args
-  { names = [${JSON.stringify([fn, ...args].join(' '))}], nMutants = 100, nTests = 100, timeout = 90 }
+  { names = [${JSON.stringify([fn, ...args].join(' '))}], nMutants = 1000, nTests = 1000, timeout = 90 }
   (${fn} :: ${type}) properties
 `
     };
