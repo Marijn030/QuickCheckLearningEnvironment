@@ -142,7 +142,7 @@ Create one JSON file in `exercises/`, for example `exercises/reverse.json`. Copy
 - `hints`: keyed by the exact model property name. Each value can be an object with a freely editable `title` and three strings in `steps`. Legacy arrays of three strings are also accepted (generic title).
 - Optional `label`: dropdown label.
 
-JSON strings use `\n` for newlines and `\\` for Haskell backslashes. Restart the backend and refresh the browser. The backend generates the catalog and templates automatically; no frontend edits are needed. Teacher source stays on the backend API side (do not distribute the full repository to students).
+Haskell source is stored as arrays of lines for readability. Legacy JSON strings are also accepted. Escape Haskell backslashes as `\\` in JSON. Restart the backend and refresh the browser. The backend generates the catalog and templates automatically; no frontend edits are needed. Teacher source stays on the backend API side (do not distribute the full repository to students).
 
 ## FitSpec timeout
 
