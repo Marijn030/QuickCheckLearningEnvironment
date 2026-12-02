@@ -17,7 +17,7 @@
     const exercises = Object.fromEntries(catalog.map(item => [item.id, item]));
     exerciseSelect.replaceChildren(...catalog.map(item => new Option(item.label, item.id)));
     const storedExercise = localStorage.getItem('specification-lab:exercise');
-    let exercise = Object.hasOwn(exercises, storedExercise) ? storedExercise : catalog[0].id;
+    let exercise = Object.hasOwn(exercises, storedExercise) ? storedExercise : "insert";
     let storagePrefix = `specification-lab:${exercise}:v1:`;
     const store = (key, value, prefix = storagePrefix) => {
         try {

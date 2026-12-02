@@ -176,9 +176,9 @@ async function execute(folder, kind, signal, timeoutMs = RUN_TIMEOUT_MS[kind]) {
                 : reason === 'output' ? '\nOutput limit reached.'
                     : reason === 'aborted' ? '\nRequest cancelled.'
                         : '\nUnable to start execution.';
-            return { ok: false, output: output + suffix };
+            return { ok: false, output: output + suffix, reason, exitCode: code };
         }
-        return { ok: code === 0, output };
+        return { ok: code === 0, output, exitCode: code };
     }
     finally {
         clearTimeout(timer);

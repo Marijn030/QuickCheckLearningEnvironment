@@ -38,7 +38,9 @@ test('student and model are separate modules with combined list', () => {
     assert.match(studentModule(source), /module Student where\nimport Test.FitSpec/);
     assert.match(studentModule('module Main where\nimport Test.FitSpec'), /module Student where/);
     assert.match(runner(definition), /Teacher.properties f \+\+ Student.properties f/);
-    assert.match(runner(definition), /Fit.getResults reference combined 1000 1000/);
+    assert.match(runner(definition), /take 1000 \(drop 1 \(mutants reference\)\)/);
+    assert.match(runner(definition), /Fit.propertiesToMap \(combined m\) 1000/);
+    assert.doesNotMatch(runner(definition), /Fit.getResults/);
     assert.throws(() => studentModule('module Other where'));
 });
 

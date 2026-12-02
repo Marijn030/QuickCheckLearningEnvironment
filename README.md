@@ -130,12 +130,11 @@ Start both servers before opening the page. The exercise catalog is now served b
 Run QuickCheck to see test output only. Transfer properties into the FitSpec editor, run FitSpec for the
 student-only completeness/minimality report, then click Check property coverage for feedback and hints.
 The coverage button launches a separate FitSpec run with teacher properties first and student properties second.
-It uses the actual FitSpec 0.4.10 Engine.getResults minimality classes before report simplification, with fixed
+It uses FitSpec mutant enumeration and Engine.propertiesToMap, comparing individual survival vectors directly rather than enumerating all property subsets, with fixed
 1,000 mutants and 1,000 tests per property (or fewer if enumeration is exhausted). The student run settings
 are independent. Coverage accepts individual equivalence or student-to-teacher implication, not reverse
 implication alone or conjunction-only matches. All student properties are checked on the reference first;
-only passing student properties are credited. Coverage supports at most 20 combined properties due to the
-exponential subset analysis, and has a five-minute external execution limit. A failed or timed-out run does
+only passing student properties are credited. Coverage retains the existing limit of 20 combined properties, and has a five-minute external execution limit. A failed or timed-out run does
 not award coverage. Reverse-only implication is reported as apparently weaker, without coverage credit or revealing
 an uncovered model title. Feedback uses low, mild or high confidence based on antecedent mutant survival rate:
 low below 11% or above 88%, mild below 33% or above 66% otherwise, high in between. These are heuristic

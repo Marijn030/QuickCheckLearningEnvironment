@@ -26,8 +26,10 @@ import Reference
 import qualified Teacher
 import qualified Student
 import qualified Test.FitSpec.Engine as Fit
-import Data.List (intercalate, nub)
-import Control.Monad (unless, forM_)
+import Test.FitSpec.Mutable (mutants)
+import Data.List (intercalate, transpose)
+import System.IO (hSetBuffering, stdout, BufferMode(LineBuffering))
+import Control.Monad (forM_)
 
 reference :: ${definition.type}
 reference = Ref.${definition.fn}
@@ -39,6 +41,7 @@ ids = intercalate "," . map show
 
 main :: IO ()
 main = do
+  hSetBuffering stdout LineBuffering
   let teachers = Teacher.properties reference
       students = Student.properties reference
       nt = length teachers
@@ -52,14 +55,21 @@ main = do
         then emit ["MODELFAIL"]
         else do
           emit ["BASE", show ns, map (\\b -> if b then '1' else '0') studentPass]
-          -- FitSpec's unfiltered minimality classes retain all singleton equivalences.
-          let results = Fit.getResults reference combined ${MUTANTS} ${TESTS}
-          forM_ results $ \\r -> do
-            let singles = [i | [i] <- Fit.sets r]
-                impliedIds = nub (Fit.implied r ++ concat (Fit.sets r))
-            unless (null singles) $
+          -- Evaluate each property on the same FitSpec mutants, once.
+          let ms = take ${MUTANTS} (drop 1 (mutants reference))
+              columns = zip [1..nt+ns] (transpose [Fit.propertiesToMap (combined m) ${TESTS} | m <- ms])
+              total = length ms
+              implies a b = and (zipWith (\\x y -> not x || y) a b)
+              classes [] = []
+              classes ((i,a):rest) =
+                let same = [j | (j,b) <- rest, a == b]
+                    remaining = [(j,b) | (j,b) <- rest, a /= b]
+                in (i:same,a) : classes remaining
+          if total == 0 then emit ["NOMUTANTS"] else
+            forM_ (classes columns) $ \\(singles,a) -> do
+              let impliedIds = [j | (j,b) <- columns, implies a b]
               emit ["CLASS", ids singles, ids impliedIds,
-                    show (Fit.nKilled r), show (Fit.totalMutants r)]
+                    show (length (filter not a)), show total]
           emit ["DONE"]
 `;
 }
@@ -160,7 +170,16 @@ async function runCoverage({ folder, source, execute, signal, definition }) {
     await fs.writeFile(path.join(folder, 'Main.hs'), runner(definition));
     const result = await execute(folder, 'fitspec', signal, 300000);
     // Do not return combined compiler diagnostics or teacher source to the browser.
-    if (!result.ok) return { ok: false, error: 'Combined FitSpec run failed or timed out. Run FitSpec alone to check your code.' };
+    if (!result.ok) {
+        const stage = result.output.includes('QLE|BASE|') ? 'mutant comparison' : 'compilation or reference checks';
+        // Log only execution metadata; do not expose hidden teacher source.
+        console.warn('Coverage failure:', stage, result.reason || 'process exit', result.exitCode ?? '');
+        const cause = result.reason === 'timeout' ? 'timed out' :
+            result.reason === 'output' ? 'exceeded the output limit' :
+            result.exitCode === 137 ? 'was killed (possibly memory limit)' : 'failed';
+        return { ok: false, error: `Combined FitSpec ${stage} ${cause}. Contact the instructor if standalone FitSpec works.` };
+    }
+    if (result.output.includes('QLE|NOMUTANTS')) return { ok: false, error: 'FitSpec generated no mutants for coverage.' };
     if (result.output.includes('QLE|LIMIT')) {
         return { ok: false, error: `Coverage supports 1 or more student properties, up to ${MAX_PROPERTIES} combined.` };
     }
