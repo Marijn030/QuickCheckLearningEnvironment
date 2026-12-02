@@ -28,8 +28,8 @@ docker info
 
 The application uses two Docker images to execute Haskell code:
 
-- `specification-lab-quickcheck:prod-test` — runs QuickCheck properties and checks requirement coverage.
-- `specification-lab-fitspec:prod-test` — runs FitSpec to investigate specification completeness and minimality.
+- `specification-lab-quickcheck:prod-test` — runs QuickCheck properties.
+- `specification-lab-fitspec:prod-test` — runs FitSpec for completeness, minimality and coverage.
 
 When running the project for the first time, these images must be built locally from the Dockerfiles included in the repository.
 
@@ -127,9 +127,23 @@ Check whether another frontend or backend server is already running. Stop the pr
 
 Start both servers before opening the page. The exercise catalog is now served by the backend, not a static frontend JSON file. Select Insert or Sort. Write a description at the top, QuickCheck properties on the left, and FitSpec properties on the right. On narrow screens the panels stack. Existing browser storage keys for student code are retained.
 
-Run QuickCheck to see test output, then check coverage. The checker runs named properties against the correct reference once and compares passing property fingerprints with the teacher's model. It normalizes whitespace, argument names and some helper names/import aliases. It does not prove equivalence, infer implications or use mutants. FitSpec remains the mutation analysis stage.
+Run QuickCheck to see test output only. Transfer properties into the FitSpec editor, run FitSpec for the
+student-only completeness/minimality report, then click Check property coverage for feedback and hints.
+The coverage button launches a separate FitSpec run with teacher properties first and student properties second.
+It uses the actual FitSpec 0.4.10 Engine.getResults minimality classes before report simplification, with fixed
+1,000 mutants and 1,000 tests per property (or fewer if enumeration is exhausted). The student run settings
+are independent. Coverage accepts individual equivalence or student-to-teacher implication, not reverse
+implication alone or conjunction-only matches. All student properties are checked on the reference first;
+only passing student properties are credited. Coverage supports at most 20 combined properties due to the
+exponential subset analysis, and has a five-minute external execution limit. A failed or timed-out run does
+not award coverage. Observed equivalence and implication are not logical proofs.
 
-Hints: one initial hint, plus one for each distinct passing non-placeholder property whose fingerprint refers to the exercise function. Each reveal consumes one shared credit, and each model property has three ordered hints. Reveals persist locally per exercise. This is formative scaffolding, not secure assessment: hints are returned in the coverage response and the browser enforces the reveal budget. Students with developer tools can inspect them. Simple structural matching can miss valid alternatives or accept misleading code; hint eligibility is heuristic too.
+Hints: one initial hint plus one per distinct passing student equivalence class that kills at least one mutant.
+Each reveal consumes one shared credit. Each teacher requirement has three ordered hints. Generic titles remain
+until coverage is detected. Hints persist per exercise in a new browser storage key; old QuickCheck hint credits
+are reset but saved code is retained. This is formative scaffolding, not secure assessment: the browser receives
+hints, and untrusted Haskell in the combined container may access the teacher module. Do not treat it as a
+secure examination system. The backend does not return combined compiler output to the browser.
 
 ## Adding an exercise (teacher)
 
@@ -138,8 +152,8 @@ Create one JSON file in `exercises/`, for example `exercises/reverse.json`. Copy
 - `description`: short function description.
 - `signature`: concrete Haskell type signature.
 - `reference`: complete Haskell source for module `Reference`.
-- `model`: complete teacher QuickCheck source, with each property registered on a separate `quickCheck propertyName` line.
-- `hints`: keyed by the exact model property name. Each value can be an object with a freely editable `title` and three strings in `steps`. Legacy arrays of three strings are also accepted (generic title).
+- `model`: complete FitSpec module `Teacher (properties)` exporting `properties :: (function type) -> [Property]`.
+- `hints`: keyed by descriptive internal IDs in exactly the same order as the model property list. Each value can be an object with a freely editable `title` and three strings in `steps`. Legacy arrays of three strings are also accepted (generic title).
 - Optional `label`: dropdown label.
 
 Haskell source is stored as arrays of lines for readability. Legacy JSON strings are also accepted. Escape Haskell backslashes as `\\` in JSON. Restart the backend and refresh the browser. The backend generates the catalog and templates automatically; no frontend edits are needed. Teacher source stays on the backend API side (do not distribute the full repository to students).
@@ -148,22 +162,17 @@ Haskell source is stored as arrays of lines for readability. Legacy JSON strings
 
 Set `timeout = 90` in the FitSpec arguments for a 90-second internal analysis limit. Use integer seconds from 0 to 300. Zero retains FitSpec's no-internal-timeout behavior, but the Docker execution is capped at 300 seconds. Positive values get up to 15 seconds of compilation/output overhead, within the same 300-second hard execution cap. At 300 seconds the external cap may interrupt FitSpec before it prints a report. Existing saved editor code is preserved.
 
-Use concrete first-order function signatures supported by QuickCheck and FitSpec. The matcher supports simple top-level equations, not arbitrary Haskell syntax. Model properties are not automatically compiled on registration; teachers should validate them against the reference using QuickCheck and try student variants before class. Redundant teacher properties may remain unmatched even when a stronger student property implies them. FitSpec can help explore this distinction.
+Use concrete first-order function signatures supported by QuickCheck and FitSpec. The student FitSpec
+source must use the supplied template (implicit Main or `module Main where`), with a top-level `properties`
+function. Teacher properties must use the function parameter instead of importing the reference function for
+property evaluation. The backend checks that the teacher property count agrees with the hint count during
+coverage. Keep the hint key order aligned with the teacher list. Teachers should validate model properties
+before class. No structural fingerprints or alternatives are used.
 
-Run `node --test backend/tests/coverage.test.js` for simulated regression tests. Docker integration must be tested separately. GitHub Pages alone cannot execute the app; the frontend requires a running API.
-
-
-
-Optional `alternatives` maps a registered model property name to additional named definitions in the same `model` source. These are accepted structural variants, not additional requirements. Teachers do not need to supply them for new exercises. The included Insert and Sort exercises use this option for local subsequence and multiset/count formulations. Guarded equations are included in fingerprints. Hint storage uses a new exercise-specific v3 key; old reveal counts are reset, while saved code is retained.
+Run `node --test backend/tests/*.test.js` for JavaScript regression tests with simulated FitSpec results.
+Docker integration must be tested separately. GitHub Pages alone cannot execute the app.
 
 ### Custom hint titles
 
-Keep the Haskell property name as the key; change only the display title. For example:
-
-```json
-{"hints":{"insertPresOrd":{"title":"Ordering","steps":["First hint","Second hint","Third hint"]}}}
-```
-
+Change the title without changing the order of the hint entries. Unmatched requirements are anonymous.
 Restart the backend after editing exercise files.
-
-Unmatched requirements are displayed as Property A, Property B, etc. The configured title is returned only after a passing structural match; matching student property names remain visible as evidence. Revealing hints does not change the title. Legacy hint arrays retain the generic label.

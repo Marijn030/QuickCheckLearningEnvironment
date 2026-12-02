@@ -1,7 +1,6 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { prepareStudent, fingerprints } = require('./coverage-engine');
 const registry = new Map();
 function splitType(type) {
     let depth = 0, start = 0, parts = [];
@@ -34,15 +33,14 @@ for (const file of fs.readdirSync(directory).filter(f => f.endsWith('.json')).so
     const model = sourceText(config.model);
     if (typeof reference !== 'string' || !reference.trim() || typeof model !== 'string' || !model.trim())
         throw Error('Missing Haskell source: ' + id);
-    const { names } = prepareStudent(model);
-    const patterns = fingerprints(model, names);
-    const alternatives = Object.fromEntries(names.map(n => [n, Object.values(fingerprints(model, config.alternatives?.[n] || [])).filter(Boolean)]));
+    const names = Object.keys(config.hints || {});
+    if (!names.length) throw Error('Missing model property hints: ' + id);
     const hints = {}, hintTitles = {};
     for (const name of names) {
         const entry = config.hints?.[name];
         const steps = Array.isArray(entry) ? entry : entry?.steps;
         const title = Array.isArray(entry) ? null : entry?.title;
-        if (!patterns[name] || !Array.isArray(steps) || steps.length !== 3 || steps.some(h => typeof h !== 'string' || !h.trim()) || (title != null && (typeof title !== 'string' || !title.trim())))
+        if (!Array.isArray(steps) || steps.length !== 3 || steps.some(h => typeof h !== 'string' || !h.trim()) || (title != null && (typeof title !== 'string' || !title.trim())))
             throw Error('Missing model definition or valid three hints: ' + id + '/' + name);
         hints[name] = steps;
         if (title)
@@ -52,32 +50,39 @@ for (const file of fs.readdirSync(directory).filter(f => f.endsWith('.json')).so
         quickcheck: `import Test.QuickCheck
 import Reference (${fn})
 
--- Define your helper functions and properties here.
+-- Define your helper functions here
+
+
+-- Define your properties here
 placeholder :: ${types.slice(0, -1).join(' -> ')} -> Bool
 placeholder ${args.join(' ')} = True
 
 main :: IO ()
-main = do
+main = do 
+  -- Add your properties here with quickCheck to be able to run them
   quickCheck placeholder
 `,
         fitspec: `import Test.FitSpec
 import Reference (${fn})
 
--- Define your helper functions here.
+-- Define your helper functions here
+
+
+-- Add your properties to this list like the following property
 properties :: (${type}) -> [Property]
 properties f =
   [ property $ \\${args.map((a, i) => `(${a} :: ${types[i]})`).join(' ')} -> True ]
 
 main :: IO ()
 main = mainWith args
-  { names = [${JSON.stringify([fn, ...args].join(' '))}], nMutants = 1000, nTests = 1000, timeout = 90 }
+  { names = [${JSON.stringify([fn, ...args].join(' '))}], nMutants = 1000, nTests = 1000, timeout = 0 }
   (${fn} :: ${type}) properties
 `
     };
     registry.set(id, {
         reference,
         model,
-        definition: { names, patterns, alternatives, hints, hintTitles, fn },
+        definition: { names, hints, hintTitles, fn, type, model },
         public: {
             id,
             label: config.label || id[0].toUpperCase() + id.slice(1),

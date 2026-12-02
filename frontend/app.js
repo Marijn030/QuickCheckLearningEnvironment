@@ -69,7 +69,7 @@
             }
             document.getElementById(name + '-results').textContent = 'No run yet.';
         }
-        document.getElementById('coverage-feedback').innerHTML = '<h3>Properties feedback</h3><p>Run QuickCheck, then check coverage for feedback and hints.</p>';
+        document.getElementById('coverage-feedback').innerHTML = '<h3>Properties feedback</h3><p>Run FitSpec, then check coverage for feedback and hints.</p>';
         saved();
     });
     function setupEditor(name) {
@@ -127,7 +127,7 @@
             unlockExercise();
         }
     });
-    // QuickCheck coverage accepts ordinary properties and `main = do quickCheck name`.
+    // Coverage uses the FitSpec property list, not the QuickCheck editor.
     function unlockExercise() {
         exerciseSelect.disabled = ['run-quickcheck', 'check-coverage', 'run-fitspec'].some(id => document.getElementById(id).disabled);
     }
@@ -139,12 +139,12 @@
         exerciseSelect.disabled = true;
         coveragePanel.replaceChildren();
         const status = document.createElement('p');
-        status.textContent = 'Checking properties against the reference and comparing with teacher model properties...';
+        status.textContent = 'Comparing FitSpec properties on 1,000 shared mutants and tests (maximum 5 minutes)...';
         coveragePanel.appendChild(status);
         try {
             const response = await fetch('http://localhost:3001/api/coverage', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ code: editorText('quickcheck'), exercise })
+                body: JSON.stringify({ code: editorText('fitspec'), exercise })
             });
             const data = await response.json();
             coveragePanel.replaceChildren();
@@ -163,11 +163,11 @@
                 return;
             }
             const intro = document.createElement('p');
-            intro.textContent = `${data.properties.length} QuickCheck propert${data.properties.length === 1 ? 'y' : 'ies'} passed on the correct implementation.`;
+            intro.textContent = `${data.properties.length} FitSpec propert${data.properties.length === 1 ? 'y' : 'ies'} passed on the correct implementation.`;
             coveragePanel.appendChild(intro);
             let revealed;
             try {
-                revealed = JSON.parse(load('revealed-hints-v3', requestPrefix) || '{}');
+                revealed = JSON.parse(load('revealed-hints-fitspec-v1', requestPrefix) || '{}');
             }
             catch {
                 revealed = {};
@@ -177,7 +177,7 @@
             const counter = document.createElement('p');
             const hintButtons = [];
             function refreshHints() {
-                counter.textContent = `${Math.max(0, budget - used())} additional hint(s) available. Start with one hint; each distinct passing property referring to the exercise function unlocks one more.`;
+                counter.textContent = `${Math.max(0, budget - used())} additional hint(s) available. Start with one hint; each distinct passing property behavior that kills a mutant unlocks one more.`;
                 for (const update of hintButtons)
                     update();
             }
@@ -191,11 +191,11 @@
                 const card = document.createElement('div');
                 card.className = 'feedback-item';
                 const heading = document.createElement('strong');
-                heading.textContent = `${item.status === 'detected' ? '✓' : '○'} ${item.title}: ${item.status === 'detected' ? 'property demonstrated' : item.status === 'inconclusive' ? 'inconclusive' : 'not yet demonstrated'}`;
+                heading.textContent = `${item.status === 'detected' ? '✓' : '○'} ${item.title}: ${item.status === 'detected' ? 'apparently covered' : item.status === 'inconclusive' ? 'inconclusive' : 'not yet demonstrated'}`;
                 card.appendChild(heading);
                 if (item.status === 'detected' && item.evidence?.length) {
                     const evidence = document.createElement('p');
-                    evidence.textContent = 'Matching student properties: ' + item.evidence.join(', ');
+                    evidence.textContent = 'FitSpec evidence: ' + item.evidence.join(', ');
                     card.appendChild(evidence);
                 }
                 if (item.message) {
@@ -222,7 +222,7 @@
                         if (storagePrefix !== requestPrefix || used() >= budget || (revealed[item.id] || 0) >= 3)
                             return;
                         revealed[item.id] = (revealed[item.id] || 0) + 1;
-                        store('revealed-hints-v3', JSON.stringify(revealed), requestPrefix);
+                        store('revealed-hints-fitspec-v1', JSON.stringify(revealed), requestPrefix);
                         refreshHints();
                     });
                     hintButtons.push(update);
@@ -236,9 +236,6 @@
                 coveragePanel.appendChild(card);
             }
             refreshHints();
-            const bonus = document.createElement('p');
-            bonus.textContent = `Generator bonus: ${data.generator.message}`;
-            coveragePanel.appendChild(bonus);
             const note = document.createElement('p');
             note.className = 'feedback-note';
             note.textContent = data.note;

@@ -34,8 +34,8 @@
     "sort = List.sort"
   ],
   "model": [
-    "import Test.QuickCheck",
-    "import Reference (sort)",
+    "module Teacher (properties) where",
+    "import Test.FitSpec",
     "import qualified Data.List as List",
     "",
     "isSorted :: [Int] -> Bool",
@@ -43,37 +43,11 @@
     "isSorted [_] = True",
     "isSorted (x:y:xs) = x <= y && isSorted (y:xs)",
     "",
-    "sortEnsuresSorted :: [Int] -> Bool",
-    "sortEnsuresSorted xs = isSorted (sort xs)",
-    "",
-    "sortPresLen :: [Int] -> Bool",
-    "sortPresLen xs = length (sort xs) == length xs",
-    "",
-    "sortPresMultiset :: [Int] -> Bool",
-    "sortPresMultiset xs = List.sort (sort xs) == List.sort xs",
-    "main :: IO ()",
-    "main = do",
-    "  quickCheck sortEnsuresSorted",
-    "  quickCheck sortPresLen",
-    "  quickCheck sortPresMultiset",
-    "",
-    "",
-    "sameMultiset :: [Int] -> [Int] -> Bool",
-    "sameMultiset xs ys = List.sort xs == List.sort ys",
-    "",
-    "multisetAlternative :: [Int] -> Bool",
-    "multisetAlternative xs = sameMultiset (sort xs) xs",
-    "",
-    "count :: Int -> [Int] -> Int",
-    "count x = length . filter (== x)",
-    "",
-    "countAlternative :: Int -> [Int] -> Bool",
-    "countAlternative x xs = count x (sort xs) == count x xs"
-  ],
-  "alternatives": {
-    "sortPresMultiset": [
-      "multisetAlternative",
-      "countAlternative"
-    ]
-  }
+    "properties :: ([Int] -> [Int]) -> [Property]",
+    "properties f =",
+    "  [ property $ \\(xs :: [Int]) -> isSorted (f xs)",
+    "  , property $ \\(xs :: [Int]) -> length (f xs) == length xs",
+    "  , property $ \\(xs :: [Int]) -> List.sort (f xs) == List.sort xs",
+    "  ]"
+  ]
 }

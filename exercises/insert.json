@@ -54,8 +54,8 @@
     "  | otherwise = y : insert x rest"
   ],
   "model": [
-    "import Test.QuickCheck",
-    "import Reference (insert)",
+    "module Teacher (properties) where",
+    "import Test.FitSpec",
     "import Data.List (isSubsequenceOf)",
     "",
     "isSorted :: [Int] -> Bool",
@@ -69,43 +69,13 @@
     "count :: Int -> [Int] -> Int",
     "count x = length . filter (== x)",
     "",
-    "insertPresOrd :: Int -> [Int] -> Bool",
-    "insertPresOrd x xs = isSorted xs `implies` isSorted (insert x xs)",
-    "",
-    "insertIncrLen :: Int -> [Int] -> Bool",
-    "insertIncrLen x xs = length (insert x xs) == length xs + 1",
-    "",
-    "insertCount :: Int -> [Int] -> Bool",
-    "insertCount x xs = count x (insert x xs) == count x xs + 1",
-    "",
-    "insertPresElems :: Int -> [Int] -> Bool",
-    "insertPresElems x xs = all (\\y -> count y (insert x xs) >= count y xs) xs",
-    "",
-    "insertPresSubsequence :: Int -> [Int] -> Bool",
-    "insertPresSubsequence x xs = isSubsequenceOf xs (insert x xs)",
-    "",
-    "main :: IO ()",
-    "main = do",
-    "  quickCheck insertPresOrd",
-    "  quickCheck insertIncrLen",
-    "  quickCheck insertCount",
-    "  quickCheck insertPresElems",
-    "  quickCheck insertPresSubsequence",
-    "",
-    "",
-    "localSubsequence :: Eq a => [a] -> [a] -> Bool",
-    "localSubsequence [] _ = True",
-    "localSubsequence _ [] = False",
-    "localSubsequence (x:xs) (y:ys)",
-    "  | x == y = localSubsequence xs ys",
-    "  | otherwise = localSubsequence (x:xs) ys",
-    "",
-    "subsequenceAlternative :: Int -> [Int] -> Bool",
-    "subsequenceAlternative x xs = localSubsequence xs (insert x xs)"
-  ],
-  "alternatives": {
-    "insertPresSubsequence": [
-      "subsequenceAlternative"
-    ]
-  }
+    "properties :: (Int -> [Int] -> [Int]) -> [Property]",
+    "properties f =",
+    "  [ property $ \\(x :: Int) (xs :: [Int]) -> isSorted xs `implies` isSorted (f x xs)",
+    "  , property $ \\(x :: Int) (xs :: [Int]) -> length (f x xs) == length xs + 1",
+    "  , property $ \\(x :: Int) (xs :: [Int]) -> count x (f x xs) == count x xs + 1",
+    "  , property $ \\(x :: Int) (xs :: [Int]) -> all (\\y -> count y (f x xs) >= count y xs) xs",
+    "  , property $ \\(x :: Int) (xs :: [Int]) -> isSubsequenceOf xs (f x xs)",
+    "  ]"
+  ]
 }
