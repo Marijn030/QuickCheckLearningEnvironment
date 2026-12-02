@@ -193,9 +193,9 @@
                 const heading = document.createElement('strong');
                 heading.textContent = `${item.status === 'detected' ? '✓' : '○'} ${item.title}: ${item.status === 'detected' ? 'apparently covered' : item.status === 'inconclusive' ? 'inconclusive' : 'not yet demonstrated'}`;
                 card.appendChild(heading);
-                if (item.status === 'detected' && item.evidence?.length) {
+                for (const statement of [...(item.evidence || []), ...(item.weaker || [])]) {
                     const evidence = document.createElement('p');
-                    evidence.textContent = 'FitSpec evidence: ' + item.evidence.join(', ');
+                    evidence.textContent = statement;
                     card.appendChild(evidence);
                 }
                 if (item.message) {

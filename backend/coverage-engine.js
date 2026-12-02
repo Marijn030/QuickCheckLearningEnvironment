@@ -71,6 +71,15 @@ function propertyLabel(index) {
     return 'Property ' + label;
 }
 
+// FitSpec conjecture strength is based on the survival rate of the antecedent.
+function confidence(killed, total) {
+    if (total <= 0) return 'unknown';
+    const survival = (total - killed) / total;
+    if (survival < 0.11 || survival > 0.88) return 'low';
+    if (survival < 0.33 || survival > 0.66) return 'mild';
+    return 'high';
+}
+
 function feedback(output, definition) {
     const lines = output.split(/\r?\n/);
     const base = lines.find(line => /^QLE\|BASE\|\d+\|[01]+$/.test(line))?.split('|');
@@ -94,21 +103,36 @@ function feedback(output, definition) {
     const checks = definition.names.map((name, index) => {
         const teacher = index + 1;
         const evidence = [];
+        const weaker = [];
         for (const c of eligible) {
             const relation = c.singles.includes(teacher) ? 'apparently equivalent' :
                 c.implied.includes(teacher) ? 'apparently implies' : null;
             if (!relation) continue;
             for (const i of c.singles.filter(i => passing.includes(i))) {
-                evidence.push(`${studentName(i)} (${relation}; ${c.killed}/${c.total} mutants killed)`);
+                const strength = confidence(c.killed, c.total);
+                const wording = relation === 'apparently equivalent' ? 'is apparently equivalent to' : 'apparently implies';
+                evidence.push(`${studentName(i)} ${wording} the model property (${strength} confidence).`);
             }
+        }
+        // Reverse-only implication is useful feedback, but never earns coverage.
+        for (const i of passing) {
+            const studentClass = classes.find(c => c.singles.includes(i));
+            const teacherClass = classes.find(c => c.singles.includes(teacher));
+            if (!studentClass || !teacherClass || studentClass.killed <= 0) continue;
+            if (!teacherClass.implied.includes(i) || studentClass.implied.includes(teacher)) continue;
+            const strength = confidence(teacherClass.killed, teacherClass.total);
+            weaker.push(`${studentName(i)} is apparently weaker than the model property (${strength} confidence). ` +
+                'The model property implies yours, but yours does not appear to imply the model property.');
         }
         return {
             id: String(index),
             title: evidence.length ? definition.hintTitles[name] || propertyLabel(index) : propertyLabel(index),
             status: evidence.length ? 'detected' : 'not-demonstrated',
             evidence,
+            weaker,
             hint: evidence.length ? [] : definition.hints[name],
             message: evidence.length ? 'FitSpec found a matching or stronger student property.' :
+                weaker.length ? 'Try strengthening your property or adding another property to cover this requirement.' :
                 'No passing individual student property was found to imply this requirement.'
         };
     });
@@ -120,7 +144,8 @@ function feedback(output, definition) {
         checks,
         hintBudget: 1 + eligible.length,
         note: `Apparent coverage on up to ${MUTANTS} shared mutants and ${TESTS} tests per property. ` +
-            'Equivalence and implication are empirical, not proofs; high or low kill rates can be misleading.'
+            'Confidence describes FitSpec’s evidence strength, not a probability or proof. ' +
+            'Evidence is strongest near 50% mutant survival and weakest near 0% or 100%.'
     };
 }
 

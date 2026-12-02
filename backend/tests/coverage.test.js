@@ -41,3 +41,22 @@ test('student and model are separate modules with combined list', () => {
     assert.match(runner(definition), /Fit.getResults reference combined 1000 1000/);
     assert.throws(() => studentModule('module Other where'));
 });
+
+
+test('feedback describes equivalent, stronger and weaker properties with confidence', () => {
+    const result = run(['QLE|CLASS|1,6|4|113|1000', 'QLE|CLASS|2|7|500|1000',
+        'QLE|CLASS|7||300|1000']);
+    assert.match(result.checks[0].evidence[0], /equivalent to the model property \(low confidence\)/);
+    assert.match(result.checks[3].evidence[0], /implies the model property \(low confidence\)/);
+    assert.match(result.checks[1].weaker[0], /weaker than the model property \(high confidence\)/);
+    assert.equal(result.checks[1].status, 'not-demonstrated');
+    assert.equal(result.checks[1].title, 'Property B');
+    assert.equal(result.checks[1].hint.length, 3);
+});
+
+test('mild confidence and failed students do not produce weaker feedback', () => {
+    const result = run(['QLE|CLASS|1,6||300|1000', 'QLE|CLASS|2|8|500|1000',
+        'QLE|CLASS|8||300|1000']);
+    assert.match(result.checks[0].evidence[0], /mild confidence/);
+    assert.deepEqual(result.checks[1].weaker, []);
+});

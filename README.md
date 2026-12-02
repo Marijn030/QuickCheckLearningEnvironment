@@ -136,7 +136,10 @@ are independent. Coverage accepts individual equivalence or student-to-teacher i
 implication alone or conjunction-only matches. All student properties are checked on the reference first;
 only passing student properties are credited. Coverage supports at most 20 combined properties due to the
 exponential subset analysis, and has a five-minute external execution limit. A failed or timed-out run does
-not award coverage. Observed equivalence and implication are not logical proofs.
+not award coverage. Reverse-only implication is reported as apparently weaker, without coverage credit or revealing
+an uncovered model title. Feedback uses low, mild or high confidence based on antecedent mutant survival rate:
+low below 11% or above 88%, mild below 33% or above 66% otherwise, high in between. These are heuristic
+strength labels, not probabilities. Observed equivalence and implication are not logical proofs.
 
 Hints: one initial hint plus one per distinct passing student equivalence class that kills at least one mutant.
 Each reveal consumes one shared credit. Each teacher requirement has three ordered hints. Generic titles remain

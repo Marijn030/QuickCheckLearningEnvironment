@@ -91,9 +91,16 @@
               <div>
                 <h2>FitSpec properties</h2>
                 <p>
-                  Transform your QuickCheck properties to suitable FitSpec properties and add them in the properties
-                  list to run them and check them for completeness and minimality. FitSpec finds surviving mutants and potentially
-                  redundant properties, but its results are not formal proofs.
+                  Transform your QuickCheck properties into suitable FitSpec properties and add them to the properties
+                  list. Run FitSpec to check completeness and minimality, including surviving mutants and potentially
+                  redundant properties.
+                </p>
+                <p>
+                  Check property coverage to compare your properties with the model properties using the same
+                  mutants. A requirement is apparently covered if one of your passing properties is equivalent to or
+                  implies the model property. Weaker properties receive feedback but do not cover the requirement.
+                  Confidence indicates the strength of FitSpec's evidence, not a formal proof. Use hints to improve
+                  requirements that are not yet covered.
                 </p>
               </div>
             </div>
@@ -118,6 +125,6 @@
       </section>
     </main>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
-    <script src="app.js?v=fitspec-coverage1"></script>
+    <script src="app.js?v=fitspec-coverage2"></script>
   </body>
 </html>
