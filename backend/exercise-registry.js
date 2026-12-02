@@ -53,7 +53,7 @@ for (const file of fs.readdirSync(directory).filter(f => f.endsWith('.json')).so
     }
     const templates = {
         quickcheck: `import Test.QuickCheck
-import Reference (${fn})
+import Reference (${config.referenceImports || fn})
 
 -- Define your helper functions here
 
@@ -68,7 +68,7 @@ main = do
   quickCheck placeholder
 `,
         fitspec: `import Test.FitSpec
-import Reference (${fn})
+import Reference (${config.referenceImports || fn})
 
 -- Define your helper functions here
 
@@ -93,6 +93,7 @@ main = mainWith args
             label: config.label || id[0].toUpperCase() + id.slice(1),
             title: config.description,
             type: config.signature,
+            prompt: config.prompt || "",
             templates
         }
     });

@@ -81,7 +81,7 @@ async function execute(folder, kind, signal, timeoutMs = RUN_TIMEOUT_MS[kind]) {
         '--mount', `type=bind,source=${folder},target=/work,readonly`,
         '--workdir', '/tmp', IMAGES[kind],
         'sh', '-c',
-        'ghc -v0 -O0 -outputdir /tmp -i/work -o /tmp/student /work/Main.hs /work/Reference.hs && /tmp/student'
+        `ghc -v0 -O0 ${kind === 'fitspec' ? '-DQLE_FITSPEC' : ''} -outputdir /tmp -i/work -o /tmp/student /work/Main.hs /work/Reference.hs && /tmp/student`
     ];
     let output = '';
     let outputBytes = 0;

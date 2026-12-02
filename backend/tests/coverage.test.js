@@ -70,3 +70,19 @@ test('exercise templates and teacher models use exercise-specific names', () => 
         assert.ok(exercise.model.includes(`properties ${fn} =`));
     }
 });
+
+test('date-time exercises expose constructors, domain instructions and named templates', () => {
+    for (const [id, fn, type, arg, count] of [
+        ['datetime-validation', 'checkDateTime', 'DateTime', 'dt', 10],
+        ['datetime-compiler', 'compileDateTime', 'DateTimeInput', 'input', 5]
+    ]) {
+        const e = exercises.get(id);
+        assert.equal(e.definition.names.length, count);
+        assert.ok(e.public.prompt.length > 0);
+        assert.ok(e.public.templates.quickcheck.includes(`${type}(..)`));
+        assert.ok(e.public.templates.fitspec.includes(`names = ["${fn} ${arg}"]`));
+        assert.ok(e.reference.includes(`instance Listable ${type} where`));
+        assert.ok(e.reference.includes(`instance Arbitrary ${type} where`));
+        assert.ok(runner(e.definition).includes('import Reference'));
+    }
+});

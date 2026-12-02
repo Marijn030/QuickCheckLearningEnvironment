@@ -22,6 +22,7 @@ function studentModule(source) {
 function runner(definition) {
     return `module Main where
 import qualified Reference as Ref
+import Reference
 import qualified Teacher
 import qualified Student
 import qualified Test.FitSpec.Engine as Fit

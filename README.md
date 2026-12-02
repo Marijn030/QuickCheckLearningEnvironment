@@ -183,3 +183,9 @@ Restart the backend after editing exercise files.
 Exercise configurations can specify `argumentNames` (one name per input argument), used in the generated
 QuickCheck and FitSpec templates and FitSpec mutant display names. Insert uses `x`, `xs`, Sort and Reverse use `xs`.
 Existing saved editor code is preserved; manually update its `names` field and property parameters if desired.
+
+### Date-time exercises (experimental)
+
+`datetime-validation.json` introduces a flat `DateTime` constructor with six integer fields (year, month, day, hour, minute, second) and a UTC Boolean. `datetime-compiler.json` introduces `DateTimeInput`, a wrapper around a string, so enumeration can prioritize meaningful valid and malformed date-time strings instead of arbitrary short strings. The compiler parses, validates and prints the canonical input, or returns `Nothing`. It does not depend on ParseLib.
+
+Optional `referenceImports` and `prompt` fields expose constructors and domain rules in the generated templates and exercise description. Reference instances use CPP: the backend defines `QLE_FITSPEC` only for FitSpec, including combined coverage, and otherwise uses QuickCheck. Both tools use boundary-focused finite samples; QuickCheck samples the first 1000 cases and FitSpec enumerates them in singleton tiers. This is intentionally not exhaustive. Validation retains the original positive-year rule; the compiler restricts years to four digits. Ten validation model properties and five compiler model properties consume part of the existing 20-property coverage limit. No new Docker packages are required. Haskell/Docker integration still needs runtime verification.
