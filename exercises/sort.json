@@ -44,10 +44,13 @@
     "isSorted (x:y:xs) = x <= y && isSorted (y:xs)",
     "",
     "properties :: ([Int] -> [Int]) -> [Property]",
-    "properties f =",
-    "  [ property $ \\(xs :: [Int]) -> isSorted (f xs)",
-    "  , property $ \\(xs :: [Int]) -> length (f xs) == length xs",
-    "  , property $ \\(xs :: [Int]) -> List.sort (f xs) == List.sort xs",
+    "properties sort =",
+    "  [ property $ \\(xs :: [Int]) -> isSorted (sort xs)",
+    "  , property $ \\(xs :: [Int]) -> length (sort xs) == length xs",
+    "  , property $ \\(xs :: [Int]) -> List.sort (sort xs) == List.sort xs",
     "  ]"
+  ],
+  "argumentNames": [
+    "xs"
   ]
 }

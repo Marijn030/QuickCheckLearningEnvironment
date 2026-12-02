@@ -1,0 +1,83 @@
+{
+  "description": "Reversing a sorted list",
+  "signature": "reverseSorted :: [Int] -> [Int]",
+  "label": "Reverse",
+  "argumentNames": [
+    "xs"
+  ],
+  "hints": {
+    "reverseOrder": {
+      "title": "Order",
+      "steps": [
+        "What happens to the ordering of an ascending list?",
+        "Compare adjacent output elements when the input is ascending.",
+        "Try not (isAscending xs) || isDescending (reverseSorted xs)."
+      ]
+    },
+    "reverseLength": {
+      "title": "Length",
+      "steps": [
+        "Does reversing add or remove elements?",
+        "Compare the lengths of the input and output.",
+        "Try length (reverseSorted xs) == length xs."
+      ]
+    },
+    "reverseMultiset": {
+      "title": "Multiset",
+      "steps": [
+        "What happens to duplicate values?",
+        "Compare the elements and their multiplicities regardless of order.",
+        "Try List.sort (reverseSorted xs) == List.sort xs."
+      ]
+    },
+    "reverseInvolution": {
+      "title": "Involution",
+      "steps": [
+        "What happens if you reverse a list twice?",
+        "Apply the same function to its own result.",
+        "Try reverseSorted (reverseSorted xs) == xs."
+      ]
+    },
+    "reverseRelativeOrder": {
+      "title": "Relative order",
+      "steps": [
+        "Where should the first and last elements move?",
+        "An element at index i should move to index length xs - 1 - i.",
+        "Check equal lengths and compare every element with its mirrored position."
+      ]
+    }
+  },
+  "reference": [
+    "module Reference (reverseSorted) where",
+    "",
+    "reverseSorted :: [Int] -> [Int]",
+    "reverseSorted = reverse"
+  ],
+  "model": [
+    "module Teacher (properties) where",
+    "import Test.FitSpec",
+    "import qualified Data.List as List",
+    "",
+    "isAscending :: [Int] -> Bool",
+    "isAscending xs = and (zipWith (<=) xs (drop 1 xs))",
+    "",
+    "isDescending :: [Int] -> Bool",
+    "isDescending xs = and (zipWith (>=) xs (drop 1 xs))",
+    "",
+    "properties :: ([Int] -> [Int]) -> [Property]",
+    "properties reverseSorted =",
+    "  [ property $ \\(xs :: [Int]) ->",
+    "      not (isAscending xs) || isDescending (reverseSorted xs)",
+    "  , property $ \\(xs :: [Int]) ->",
+    "      length (reverseSorted xs) == length xs",
+    "  , property $ \\(xs :: [Int]) ->",
+    "      List.sort (reverseSorted xs) == List.sort xs",
+    "  , property $ \\(xs :: [Int]) ->",
+    "      reverseSorted (reverseSorted xs) == xs",
+    "  , property $ \\(xs :: [Int]) ->",
+    "      let ys = reverseSorted xs",
+    "      in length ys == length xs &&",
+    "         and [ys !! (length xs - 1 - i) == x | (i, x) <- zip [0..] xs]",
+    "  ]"
+  ]
+}

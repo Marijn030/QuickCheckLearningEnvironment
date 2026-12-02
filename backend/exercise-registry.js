@@ -25,7 +25,12 @@ for (const file of fs.readdirSync(directory).filter(f => f.endsWith('.json')).so
     const match = /^([a-z][\w']*)\s*::\s*(.+)$/.exec(config.signature);
     if (!match || !config.description)
         throw Error('Invalid exercise: ' + id);
-    const [, fn, type] = match, types = splitType(type), args = types.slice(0, -1).map((_, i) => 'a' + (i + 1));
+    const [, fn, type] = match, types = splitType(type);
+    const args = config.argumentNames || types.slice(0, -1).map((_, i) => 'a' + (i + 1));
+    if (!Array.isArray(args) || args.length !== types.length - 1 ||
+        args.some(a => typeof a !== 'string' || !/^[a-z][\w']*$/.test(a) || a === fn) ||
+        new Set(args).size !== args.length)
+        throw Error('Invalid argument names: ' + id);
     if (!args.length || type.includes('=>'))
         throw Error('Use a concrete function signature: ' + id);
     const sourceText = value => Array.isArray(value) ? value.join("\n") + "\n" : value;
@@ -70,7 +75,7 @@ import Reference (${fn})
 
 -- Add your properties to this list like the following property
 properties :: (${type}) -> [Property]
-properties f =
+properties ${fn} =
   [ property $ \\${args.map((a, i) => `(${a} :: ${types[i]})`).join(' ')} -> True ]
 
 main :: IO ()

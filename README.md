@@ -125,7 +125,7 @@ Check whether another frontend or backend server is already running. Stop the pr
 
 ## Student workflow
 
-Start both servers before opening the page. The exercise catalog is now served by the backend, not a static frontend JSON file. Select Insert or Sort. Write a description at the top, QuickCheck properties on the left, and FitSpec properties on the right. On narrow screens the panels stack. Existing browser storage keys for student code are retained.
+Start both servers before opening the page. The exercise catalog is now served by the backend, not a static frontend JSON file. Select Insert, Reverse or Sort. Write a description at the top, QuickCheck properties on the left, and FitSpec properties on the right. On narrow screens the panels stack. Existing browser storage keys for student code are retained.
 
 Run QuickCheck to see test output only. Transfer properties into the FitSpec editor, run FitSpec for the
 student-only completeness/minimality report, then click Check property coverage for feedback and hints.
@@ -179,3 +179,7 @@ Docker integration must be tested separately. GitHub Pages alone cannot execute 
 
 Change the title without changing the order of the hint entries. Unmatched requirements are anonymous.
 Restart the backend after editing exercise files.
+
+Exercise configurations can specify `argumentNames` (one name per input argument), used in the generated
+QuickCheck and FitSpec templates and FitSpec mutant display names. Insert uses `x`, `xs`, Sort and Reverse use `xs`.
+Existing saved editor code is preserved; manually update its `names` field and property parameters if desired.

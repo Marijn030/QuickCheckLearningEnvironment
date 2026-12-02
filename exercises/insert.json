@@ -70,12 +70,16 @@
     "count x = length . filter (== x)",
     "",
     "properties :: (Int -> [Int] -> [Int]) -> [Property]",
-    "properties f =",
-    "  [ property $ \\(x :: Int) (xs :: [Int]) -> isSorted xs `implies` isSorted (f x xs)",
-    "  , property $ \\(x :: Int) (xs :: [Int]) -> length (f x xs) == length xs + 1",
-    "  , property $ \\(x :: Int) (xs :: [Int]) -> count x (f x xs) == count x xs + 1",
-    "  , property $ \\(x :: Int) (xs :: [Int]) -> all (\\y -> count y (f x xs) >= count y xs) xs",
-    "  , property $ \\(x :: Int) (xs :: [Int]) -> isSubsequenceOf xs (f x xs)",
+    "properties insert =",
+    "  [ property $ \\(x :: Int) (xs :: [Int]) -> isSorted xs `implies` isSorted (insert x xs)",
+    "  , property $ \\(x :: Int) (xs :: [Int]) -> length (insert x xs) == length xs + 1",
+    "  , property $ \\(x :: Int) (xs :: [Int]) -> count x (insert x xs) == count x xs + 1",
+    "  , property $ \\(x :: Int) (xs :: [Int]) -> all (\\y -> count y (insert x xs) >= count y xs) xs",
+    "  , property $ \\(x :: Int) (xs :: [Int]) -> isSubsequenceOf xs (insert x xs)",
     "  ]"
+  ],
+  "argumentNames": [
+    "x",
+    "xs"
   ]
 }

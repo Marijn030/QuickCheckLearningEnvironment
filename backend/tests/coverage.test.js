@@ -60,3 +60,13 @@ test('mild confidence and failed students do not produce weaker feedback', () =>
     assert.match(result.checks[0].evidence[0], /mild confidence/);
     assert.deepEqual(result.checks[1].weaker, []);
 });
+
+test('exercise templates and teacher models use exercise-specific names', () => {
+    for (const [fn, args] of [['insert', 'x xs'], ['sort', 'xs']]) {
+        const exercise = exercises.get(fn);
+        assert.ok(exercise.public.templates.quickcheck.includes(`placeholder ${args} = True`));
+        assert.ok(exercise.public.templates.fitspec.includes(`properties ${fn} =`));
+        assert.ok(exercise.public.templates.fitspec.includes(`names = ["${fn} ${args}"]`));
+        assert.ok(exercise.model.includes(`properties ${fn} =`));
+    }
+});
